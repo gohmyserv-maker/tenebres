@@ -1,0 +1,21 @@
+name: Mise en ligne
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/site.yml"]
+permissions:
+  contents: write
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --depth 1 -b tenebres-site https://github.com/GoHmY/daggerheart-table /tmp/s
+          rm -rf /tmp/s/.git
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -r /tmp/s/. .
+          git config user.name "gohmyserv-maker"
+          git config user.email "gohmyserv-maker@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Mise en ligne" && git push)
